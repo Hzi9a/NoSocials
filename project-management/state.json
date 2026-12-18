@@ -1,0 +1,204 @@
+{
+  "project": "NoSocials",
+  "description": "Feed-free pure-ObjC tweaks injected into decrypted IPAs of Instagram 459.1.0 and TikTok 48.2.0 for a jailbroken iPhone 8 Plus, installed via TrollStore.",
+  "updatedAt": "2026-12-18",
+  "currentPhase": 6,
+  "notes": "Phases 1-5 are complete and audited PASS on the host (Phases 2 and 3 clean after audit fix rounds; Phase 4 PASS with non-blocking findings recorded for device validation; Phase 5 PASS with one non-blocking tooling suggestion: scripts/verify-all.sh hygiene grep treats grep errors as no-match and omits %orig — not fixed). Final host artifacts: build/NoSocialsInstagram.ipa (378,731,648 bytes, sha256 f122f0bdeca719e822d6f3e2f427ca14f23a72b0ba6ec91a8e9d46e7a50062a1) and build/NoSocialsTikTok.ipa (587,407,651 bytes, sha256 de4e8a94bdcbf90af517f97d20dff2699bda86a208e43e2676cfab37091741b9); sizes/sha256 vary slightly across rebuilds. verify-all.sh PASS (~146s, VERIFY ALL PASSED) and tests/pipeline/run_pipeline_poc.sh PASS (~113s) re-confirmed from /tmp during Phase 5 audit. Phase 6 on-device validation is now in progress and waiting on owner testing of both IPAs via TrollStore on the jailbroken iPhone 8 Plus following docs/ON_DEVICE_TESTING.md. No modified IPA has been installed or launched on a device yet; runtime hook behavior, lazy-install timing, Stories tray layout, chaining blocks, CodeResources/TrollStore acceptance and real-account behavior remain unverified. iPhone 13 on iOS 17.0.1+ remains unsupported by stock TrollStore. Public source repository published at https://github.com/Hzi9a/NoSocials (MIT, LICENSE added): source/scripts/tests/docs only; ipas/, build/ (modified and decrypted IPAs) and .tooling/ are git-ignored and not published. The modified IPAs remain local in build/ for owner testing.",
+  "phases": [
+    {
+      "id": 1,
+      "name": "Foundation",
+      "status": "complete",
+      "notes": "Audited PASS.",
+      "summary": "Repo conventions and docs, project state tracking, reproducible toolchain setup/check, shared pure-ObjC runtime (NSRuntime), arm64 smoke dylib and dylib inspection script."
+    },
+    {
+      "id": 2,
+      "name": "IPA pipeline",
+      "status": "complete",
+      "notes": "Audited PASS (clean after audit fix round). Implemented scripts/build-ipa.py, scripts/verify-artifacts.py, scripts/ipa_common.py, tests/pipeline/test_ipa_common.py (27 unit tests), tests/pipeline/run_pipeline_poc.sh and requirements-build.txt. Audit fix round addressed work-dir/output containment and checked cleanup, typed entitlements comparison (bool vs int), pinned Info.plist version/executable validation, fat Mach-O slice bounds/arm64 LIEF slice selection, exact regular-file 0755 zip mode checks and accurate recompression/flag_bits documentation. Real-IPA PoC passed on 2026-12-17 for Instagram and TikTok using the smoke dylib (temporary outputs cleaned; source IPA SHA-256 unchanged; verifier passed 23/0 Instagram and 25/0 TikTok). CodeResources is untouched/not regenerated; device validation is Phase 6.",
+      "summary": "Offline IPA injection and verification pipeline: streaming unpack/pack, LIEF arm64-slice LC_LOAD_DYLIB injection, ldid re-signing preserving typed original entitlements, independent artifact verifier with pinned metadata/exact mode checks, unit tests and real-IPA PoC with negative checks."
+    },
+    {
+      "id": 3,
+      "name": "Instagram tweak",
+      "status": "complete",
+      "notes": "Audited PASS (clean after audit fix round). Implemented tweaks/instagram/Makefile and tweaks/instagram/NoSocialsInstagram.m with pure ObjC runtime hooks installed lazily once after launch via shared NSRuntime. Hooks: IGMainAppSurfaceIntent allowlist and IGTabBarController surface filtering/selection redirects/default resolvers; IGTabBarControllerSwipeCoordinator swipe blocking; cold-launch Direct inbox forcing on IGTabBarController viewDidAppear (first main-thread appearance only via never-reset sIGColdLaunchAttempted flag; failures logged and abandoned; 0.35s recheck scheduled once only after a successful force); feed list data-source suppression (main/immersive/search/explore; not global IGSundialFeedDataSource); Direct inbox row filtering dropping suggested/upsell/business-bucket/empty-welcome rows and suggested header rows while keeping thread cells and the Notes tray; IGSundialDirectThreadFeedNetworkSource init forcing chainReceivedMediaOnly=YES and isHighAdLoadChainingEnabled=NO; native IGStoryTrayViewController embedding above the Direct inbox collection using UIKit containment order (addChildViewController and beginAppearanceTransition before loading/adding tray view; didMoveToParentViewController then endAppearanceTransition; mid-embed failure cleanup balances end, removes wrapper, detaches child), clamped height and idempotent top-inset adjustment, with per-distinct-reason failure logging. Audit fix round P3-9 applied. Build: make -C tweaks/instagram clean && make succeeds without warnings; check-dylib.sh PASS; otool/nm show only system libs/symbols; static binary metadata check found all 13 referenced class names + 25 selectors (plus ivar/KVC and Notes tray class strings); fresh build/NoSocialsInstagram.ipa (~378.7 MB; 378,731,647 bytes this build) built and verify-artifacts.py PASS 23/0; py_compile, pipeline unit tests, verify-phase1.sh PASS; input IPA SHA-256 unchanged. Phase 3 is complete (audited PASS); runtime/on-device behavior and visual layout are unverified until Phase 6; compact-entry tray fallback not implemented in Phase 3.",
+      "summary": "Instagram 459.1.0 tweak: keep DIRECT/DIRECT_INBOX/CREATE/PROFILE surfaces, remove FEED/CLIPS/SEARCH/others, disable tab swiping, cold launch Direct inbox, embed native Stories tray above DM list (failure-safe log; compact fallback deferred), keep Notes/DMs/shared videos, filter inbox suggestions, best-effort block shared reel to suggested reels chaining."
+    },
+    {
+      "id": 4,
+      "name": "TikTok tweak",
+      "status": "complete",
+      "notes": "Implemented tweaks/tiktok/Makefile and tweaks/tiktok/NoSocialsTikTok.m (pure ObjC runtime hooks via shared NSRuntime; no Logos/substrate). Lazy main-thread install after NSRunAfterLaunch: TTKInstallWhenReady checks TTKTabBarManager/TTKTabBarController, logs each attempt, retries every 0.5s while attempt < 4 (initial attempt plus up to 4 retries) and installs all hooks once via dispatch_once when present. Tab filtering allows only Shoot=2, Inbox=3, Profile=4: TTKTabBarController hooks reloadWithButtons: (v24@0:8@16), reloadWithButtons:forceBackToRoot:forceBackToFeed: (v32@0:8@16B24B28), buttonForType: (@24@0:8q16), setSelectedButtonType:/updateSelectedButtonType: (v24@0:8q16), viewDidAppear: (v20@0:8B16); TTKTabBarManager hooks tabBarButtonTypes (@16@0:8), buttonForType: (@24@0:8q16), selectTabWithType: (v24@0:8q16), shouldSelectButtonWithType:previousSelectType:isByTap: (B36@0:8q16q24B32 -> NO when disallowed), trySelectButtonWithType:previousSelectType:isByTap: (verified v36@0:8q16q24B32 -> returns void, disallowed calls dropped), didSelectButtonWithType:previousSelectType:isByTap: (v36@0:8q16q24B32), tabButtonDidClick:isBySlide: (v28@0:8@16B24; blocks only known disallowed button types, unknown passes through and logs once), didSetupTabBar:tabBar: (v32@0:8@16@24); TikTokTabBarModuleService tabBarButtonTypes filtered; _TtC16TikTokTabBarImpl21TTKTabBarConfigration initialTab/defaultInitialTab (q16@0:8) return 3 with setters untouched. TTKTypeOfObject handles NSNumber, integer-returning type method (TTKTabBarButton -type q16@0:8), KVC type/buttonType/itemType under @try/@catch; unknown array items kept and logged once; all-filtered fallback keeps original; non-array/empty arrays passed through. Cold launch: single never-reset sTTKLaunchSelectionAttempted flag; first main-thread call from TTKTabBarController viewDidAppear: or TTKTabBarManager didSetupTabBar:tabBar: finds selectTabWithType: responder (weak stored manager, controller dataSource, customDelegate, controller itself) and calls type 3; one 0.4s main-queue retry only when no responder exists, then logs and gives up; never forces on later appearances/background returns or after switching to Shoot/Profile. Best-effort chaining blocks: AWENewAwemeDetailTableViewController scrollToNextVideo (v16@0:8, no-op) and selectNextItem (B16@0:8, NO), AWENewFeedTableViewController scrollToNextVideo (v16@0:8, no-op), AWEFeedContainerViewController _onAwemeToNextVideoWithObjectID: (v24@0:8@16, no-op); opening/playing the shared item itself is untouched. TTKInboxWidgetViewController untouched. Build: make -C tweaks/tiktok clean && make succeeds without warnings (dylib 100,480 bytes); check-dylib.sh PASS; otool/nm show only system libs/symbols and no app class refs; source grep no substrate/Logos. Static metadata check of MusicallyCore (read-only temp extraction, deleted) confirmed 7 hooked classes + 3 referenced classes and 24 selector/encoding pairs. build/NoSocialsTikTok.ipa built (587,407,650 bytes; 34.2s) and verify-artifacts.py PASS 25 passed / 0 failed (20.08s); MusicallyCore byte-identical (SHA-256 2ecf6d4bba5f68c5d287e8a298059e3f7d7e20d0782bbf821266219a9e9d83f7); input hashes unchanged; py_compile, pipeline unit tests (27 OK), verify-phase1.sh and JSON validation PASS. Audited PASS. Non-blocking findings recorded (no code change): (a) warning: unknown/unreadable tab-item type objects are kept and all-filtered arrays fall back to original (unexpected tabs could remain if type detection fails; numeric types other than 2/3/4 are removed); (b) suggestion: cold-launch one-shot guards first observed appearance, not a launch timestamp, if lazy hook install finishes after initial appearance; (c) suggestion: selectTabWithType: responder selector signature is respondsToSelector-checked only. Runtime/on-device behavior including lazy-install timing is unverified until Phase 6.",
+      "summary": "TikTok 48.2.0 tweak: keep tab types Inbox=3/Shoot=2/Profile=4, remove Homepage=0/Discover=1/Friends=6/Mall=7/others, cold launch Inbox, keep posting videos/Stories and profile editing, no Notes, best-effort block DM video chaining; lazy hooks for MusicallyCore."
+    },
+    {
+      "id": 5,
+      "name": "Integration/full verification",
+      "status": "complete",
+      "notes": "Implemented scripts/build-all.sh (toolchain check; clean-build both tweaks with no warnings; check-dylib.sh on each; build both IPAs with build-ipa.py; verify both with verify-artifacts.py; print paths/sizes/sha256 and BUILD ALL PASSED) and scripts/verify-all.sh (bash -n; py_compile; setup-toolchain.sh --check; pipeline unit tests 27 OK; verify-phase1.sh; build-all.sh; independent re-verification of both final IPAs; pinned input SHA-256 checks and ipas/ contents; state/tasks JSON validity; hygiene checks for stray .o/.stamp, stray shared-source build dirs, empty build/tmp, leftover temp dirs, forbidden substrate/Logos usage in tweaks/shared source, build/ contains only the two expected IPAs; optional RUN_PIPELINE_POC=1). Recorded runs on 2026-12-18: build-all.sh PASS (~105-107s; Instagram 23 passed/0 failed, TikTok 25 passed/0 failed; latest recorded sizes build/NoSocialsInstagram.ipa 378,731,648 bytes and build/NoSocialsTikTok.ipa 587,407,651 bytes, sizes/sha256 vary slightly across rebuilds); verify-all.sh PASS (~143s, VERIFY ALL PASSED); tests/pipeline/run_pipeline_poc.sh PASS (1m46.6s; unit tests 27 OK; negative checks rejected; smoke IPAs verified 23/0 and 25/0; inputs unchanged; temp cleaned). Wrote docs/ON_DEVICE_TESTING.md Phase 6 handoff; finalized README, docs/REQUIREMENTS.md and docs/FEASIBILITY.md (Phase 4 audit PASS + non-blocking findings, Phase 5 commands/evidence, Phase 6 pending). No tweak/shared runtime or pipeline logic changed in Phase 5. Phase 5 is complete (audited PASS); no on-device execution yet (Phase 6). Phase 5 audit verdict: PASS (one non-blocking suggestion recorded: verify-all.sh hygiene grep fail-open and omits %orig; no code change).",
+      "summary": "One-command integration and full verification: scripts/build-all.sh, scripts/verify-all.sh, docs/ON_DEVICE_TESTING.md Phase 6 handoff, finalized README/docs/state; both modified IPAs built and statically verified end to end on host, inputs unchanged, repo hygiene checked."
+    },
+    {
+      "id": 6,
+      "name": "On-device validation",
+      "status": "in_progress",
+      "notes": "Awaiting owner on-device testing of build/NoSocialsInstagram.ipa and build/NoSocialsTikTok.ipa on the jailbroken iPhone 8 Plus (iOS 16.0-16.6.1, TrollStore) using docs/ON_DEVICE_TESTING.md; record results, fix runtime findings through implementer/auditor loops, rebuild and retest.",
+      "summary": "Install modified IPAs via TrollStore on jailbroken iPhone 8 Plus (iOS 16.0-16.6.1, arm64) with real accounts following docs/ON_DEVICE_TESTING.md; execute Instagram and TikTok behavior checklists; capture logs/screenshots; record results and fix runtime issues."
+    }
+  ],
+  "targets": {
+    "device": "iPhone 8 Plus (A11, arm64), iOS 16.0-16.6.1, jailbroken with TrollStore",
+    "apps": [
+      {
+        "name": "Instagram",
+        "version": "459.1.0",
+        "bundleId": "com.burbn.instagram",
+        "inputIpa": "ipas/com.burbn.instagram_459.1.0.decrypted.ipa"
+      },
+      {
+        "name": "TikTok",
+        "version": "48.2.0",
+        "bundleId": "com.zhiliaoapp.musically",
+        "inputIpa": "ipas/com.zhiliaoapp.musically_48.2.0.decrypted.ipa"
+      }
+    ]
+  },
+  "toolchain": {
+    "theosPath": ".tooling/theos",
+    "theosUrl": "https://github.com/theos/theos",
+    "theosVerifiedCommit": "bdd2cd1d2fb7b749d43e4bd97df2e36fa2343bdd",
+    "toolchainUrl": "https://github.com/L1ghtmann/llvm-project/releases/download/test-210562a/iOSToolchain-x86_64.tar.xz",
+    "sdkUrl": "https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS16.5.sdk.tar.xz",
+    "sdkName": "iPhoneOS16.5.sdk",
+    "clangVersion": "11.1.0",
+    "target": "iphone:clang:16.5:15.0",
+    "arch": "arm64"
+  },
+  "decisions": [
+    {
+      "id": "D1",
+      "decision": "Implement both apps as UI-only client tweaks using real accounts and servers; no new backend and no server/API protocol changes.",
+      "rationale": "Official APIs do not expose consumer DMs, Notes, Stories or general profile editing (see hardLimits)."
+    },
+    {
+      "id": "D2",
+      "decision": "Keep the original bundle IDs, app display names and icons for both modified apps.",
+      "rationale": "Agreed requirement; apps should remain installable/usable as the same apps on device."
+    },
+    {
+      "id": "D3",
+      "decision": "Use pure Objective-C runtime swizzling through shared/include/NSRuntime.h and shared/src/NSRuntime.m; no Logos/%hook, no substrate, and no jailbreak library dependencies. Shared behavior has one owner in shared/.",
+      "rationale": "Self-contained dylibs that link only system frameworks; simpler injection and fewer dependencies."
+    },
+    {
+      "id": "D4",
+      "decision": "Install hooks lazily after UIApplicationDidFinishLaunchingNotification with a ~2 second fallback via NSRunAfterLaunch; guard each hook site to run once and chain via returned original IMP.",
+      "rationale": "TikTok's dylib loads in the tiny launcher before MusicallyCore exists; Instagram can use the same helper. Defensive install tolerates missing classes."
+    },
+    {
+      "id": "D5",
+      "decision": "No allowlist or per-account gating; modifications apply to all accounts.",
+      "rationale": "Agreed requirement."
+    },
+    {
+      "id": "D6",
+      "decision": "Instagram: keep DIRECT/CREATE/PROFILE; remove FEED/CLIPS/SEARCH/others; disable tab swiping; cold launch lands on Direct inbox only; embed native Stories tray above DM list with compact-entry fallback; keep Notes editing/posting and DMs/shared videos; best-effort block shared reel to suggested reels chaining.",
+      "rationale": "Agreed Instagram behavior from discovery."
+    },
+    {
+      "id": "D7",
+      "decision": "TikTok: keep tab types Inbox=3, Shoot=2, Profile=4; remove Homepage=0, Discover=1, Friends=6, Mall=7 and others; cold launch lands on Inbox only; keep posting videos/Stories and profile editing; TikTok Notes out of scope; best-effort block DM video chaining to suggested videos.",
+      "rationale": "Agreed TikTok behavior and verified itemType values from discovery."
+    },
+    {
+      "id": "D8",
+      "decision": "Target a jailbroken iPhone 8 Plus (A11, arm64) on iOS 16.0-16.6.1 with TrollStore; record iPhone 13 on iOS 17.0.1+ as an unsupported hard limit.",
+      "rationale": "TrollStore supports up to iOS 16.6.1, 16.7 RC and 17.0; 17.0.1+ is unsupported by stock TrollStore."
+    },
+    {
+      "id": "D9",
+      "decision": "Phase 1 covers foundation only (docs, state, toolchain script, shared runtime, smoke dylib, dylib check); app tweak logic and IPA pipeline are Phases 2-4.",
+      "rationale": "Phase scope agreement; build pipeline and app hooks follow after foundation."
+    },
+    {
+      "id": "D10",
+      "decision": "Defensive hook contract: NSHookMethod returns NO and logs once per missing target with [NoSocials] prefix; never crashes; sets outOriginal to NULL on failure and previous IMP on success.",
+      "rationale": "Private API drift and lazy-loaded classes must degrade safely."
+    },
+    {
+      "id": "D11",
+      "decision": "Phase 2 pipeline validates pinned Info.plist bundle ID/version/executable, injects LC_LOAD_DYLIB into the arm64 Mach-O slice with LIEF, re-signs the main executable with ldid using typed original-entitlement equality, ad-hoc signs the copied dylib, sets exact regular-file 0755 zip modes (create_system=3) for the replaced main executable and new dylib, streams all other entries (uncompressed data, size/CRC and listed ZipInfo fields preserved; recompressed at deflate level 1 so compressed streams/sizes may differ and flag_bits is normalized), enforces work-dir/output containment and checked cleanup, and writes the output IPA atomically without touching ipas/.",
+      "rationale": "Provides a reproducible offline TrollStore-installable IPA from pinned private inputs; independent verify-artifacts.py checks pinned metadata, load commands, typed entitlements, exact modes, dylib and source entry preservation."
+    },
+    {
+      "id": "D12",
+      "decision": "Leave _CodeSignature/CodeResources untouched in Phase 2 (copy source entry unchanged; no regeneration) and treat device installation/CodeResources behavior as unverified until Phase 6.",
+      "rationale": "No Mac/Xcode codesign/CodeResources tooling; static PoC confirmed artifact structure and entitlements, but on-device acceptance needs Phase 6 testing."
+    },
+    {
+      "id": "D13",
+      "decision": "Phase 3 Instagram tweak is a single pure-ObjC dylib target using shared NSRuntime lazy main-thread hook installation (NSRunAfterLaunch + dispatch_once). Surface filtering uses an allowlist via IGMainAppSurfaceIntent directInbox pointer equality, tabStringFromSurfaceIntent uppercase in DIRECT/DIRECT_INBOX/CREATE/PROFILE, or _subtype==3 only when the tab string is unavailable; _tabBarSurfaces is filtered via runtime ivar lookup with associated-object retention; cold launch forces Direct inbox on the first main-thread tab-bar appearance only via a never-reset attempt flag, using the saved original setter; failures are logged and abandoned with no later retries, and a single 0.35s main-queue recheck is scheduled only after a successful force. Feed suppression hooks five feed/search/explore list data sources (not global IGSundialFeedDataSource); the Direct inbox data source filters suggested/upsell rows while preserving threads and the Notes tray; the Direct thread network source init forces chainReceivedMediaOnly=YES and isHighAdLoadChainingEnabled=NO while preserving all other arguments. The native IGStoryTrayViewController is embedded above the inbox collection in an opaque wrapper following UIKit containment order (addChildViewController and beginAppearanceTransition before loading/adding tray view, didMoveToParentViewController then endAppearanceTransition; failures balance end, remove wrapper and detach child) with clamped height (96-140, default 118) and idempotent top contentInset/scroll-indicator adjustment from captured base values, skipping while a refresh control is refreshing; init/view/embed failures log once per distinct reason and leave the inbox usable. Init-family hook prototypes use NS_RETURNS_RETAINED for ARC ownership consistency.",
+      "rationale": "Implements the agreed Instagram Phase 3 behavior defensively using only verified binary metadata and the shared runtime, without Logos/substrate, allowlist gating or global sundial feed hooks that would break shared/profile reels. Runtime layout and hook effects require Phase 6 device validation; compact-entry tray fallback is deferred unless the native tray proves unreliable."
+    },
+    {
+      "id": "D14",
+      "decision": "Phase 4 TikTok tweak is a single pure-ObjC dylib target using shared NSRuntime lazy main-thread hook installation: NSRunAfterLaunch, then retry every 0.5s while attempt < 4 until TTKTabBarController and TTKTabBarManager exist in MusicallyCore, then dispatch_once install. Filtering allows only tab types Shoot=2, Inbox=3, Profile=4 across TTKTabBarController reload/selection/button hooks, TTKTabBarManager types/button/selection/click/setup hooks, TikTokTabBarModuleService tabBarButtonTypes, and TTKTabBarConfigration initialTab/defaultInitialTab; trySelectButtonWithType:previousSelectType:isByTap: uses the verified v36@0:8q16q24B32 (void) encoding. Cold launch selects Inbox once on the first main-thread appearance via a never-reset attempt flag, with one 0.4s retry only if no selectTabWithType: responder is found, and never forces on later appearances/background returns. Type detection uses NSNumber, encoded integer type method, or KVC fallback under @try/@catch; unknown items are kept/logged once and all-filtered arrays fall back to the original. Best-effort chaining blocks hook only AWENewAwemeDetailTableViewController scrollToNextVideo/selectNextItem, AWENewFeedTableViewController scrollToNextVideo, and AWEFeedContainerViewController _onAwemeToNextVideoWithObjectID:; TTKInboxWidgetViewController is untouched and TikTok Notes remain out of scope.",
+      "rationale": "Implements the agreed TikTok Phase 4 behavior defensively using verified MusicallyCore metadata/encodings and the shared runtime without Logos/substrate, allowlist gating, broad feed/scroll hooks or Notes work. Lazy-install timing and all hook effects require Phase 6 device validation."
+    },
+    {
+      "id": "D15",
+      "decision": "Phase 5 integration adds scripts/build-all.sh (one-command clean build + verification of both tweaks/IPAs) and scripts/verify-all.sh (full verification: syntax/compile, toolchain, unit tests, Phase 1 checks, build-all, independent re-verification, pinned input SHA-256 integrity, JSON validity, repo hygiene; optional RUN_PIPELINE_POC=1) plus docs/ON_DEVICE_TESTING.md as the Phase 6 handoff. No tweak/shared runtime or pipeline logic changed in Phase 5.",
+      "rationale": "Provides single reproducible entry points for building and verifying both artifacts and a clear install/test/reporting handoff for on-device validation without overclaiming runtime behavior."
+    },
+    {
+      "id": "D16",
+      "decision": "Phase 5 integration is complete and audited PASS (build-all.sh + verify-all.sh + ON_DEVICE_TESTING.md); Phase 6 on-device validation is in progress awaiting owner testing on the iPhone 8 Plus.",
+      "rationale": "Host-side verification cannot prove runtime behavior; device results are required before claiming any app behavior works."
+    },
+    {
+      "id": "D17",
+      "decision": "Public GitHub repository Hzi9a/NoSocials published with source-only contents under MIT (copyright Hzi9a); decrypted inputs in ipas/, built modified IPAs in build/ and .tooling/ are excluded and remain local.",
+      "rationale": "Owner requested a public repo; app binaries are copyrighted and over GitHub size limits, so only project source/scripts/tests/docs are published."
+    }
+  ],
+  "hardLimits": [
+    {
+      "id": "L1",
+      "limit": "Stock TrollStore supports iOS 14.0 beta 2-16.6.1, 16.7 RC and 17.0; iOS 17.0.1+ is unsupported. iPhone 13 on iOS 17.0.1+ cannot install via stock TrollStore; not solved in code.",
+      "source": "https://github.com/opa334/TrollStore"
+    },
+    {
+      "id": "L2",
+      "limit": "Official Instagram Platform APIs are professional-account only and do not cover consumer DMs/Notes/general profile editing; TikTok for Developers provides Login/Display/Content Posting APIs without standard consumer DM/Notes/Stories/profile-edit APIs. A UI-only client tweak is required; no new backend.",
+      "sources": [
+        "https://developers.facebook.com/docs/instagram-platform",
+        "https://developers.facebook.com/docs/instagram-platform/content-publishing",
+        "https://developers.tiktok.com/docs/en/login-kit-overview",
+        "https://developers.tiktok.com/docs/en/display-api-overview",
+        "https://developers.tiktok.com/docs/en/content-posting-api-get-started"
+      ]
+    },
+    {
+      "id": "L3",
+      "limit": "Linux-only build toolchain (Theos + LLVM 11-based iOS toolchain + iPhoneOS16.5.sdk); no Mac/Xcode/Apple codesign."
+    },
+    {
+      "id": "L4",
+      "limit": "On-device runtime behavior, CodeResources/code-signing behavior and TrollStore installation of modified IPAs are unverified until Phase 6. Phases 3-5 statically verified the Instagram and TikTok tweak dylibs and build/NoSocialsInstagram.ipa / build/NoSocialsTikTok.ipa end to end on host only; _CodeSignature/CodeResources is left untouched/not regenerated; the compact-entry Stories tray fallback is not implemented, lazy-install timing and runtime hook effects are unverified,."
+    },
+    {
+      "id": "L5",
+      "limit": "TikTok Notes are out of scope; no Notes work is planned."
+    },
+    {
+      "id": "L6",
+      "limit": "Private APIs can drift between app builds; only Instagram 459.1.0 and TikTok 48.2.0 are targeted, and shared-content chaining blocks are best effort."
+    },
+    {
+      "id": "L7",
+      "limit": "Real accounts are used; client modification may violate app ToS and risks account restrictions. No allowlist means changes apply to all accounts."
+    }
+  ]
+}

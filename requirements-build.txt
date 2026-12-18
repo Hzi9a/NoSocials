@@ -1,0 +1,3 @@
+# Python dependency for the offline IPA injection pipeline (LC_LOAD_DYLIB).
+# Install with: python3 -m pip install --user -r requirements-build.txt
+lief==1.0.0

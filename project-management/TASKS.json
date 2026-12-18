@@ -1,0 +1,453 @@
+{
+  "project": "NoSocials",
+  "updatedAt": "2026-12-18",
+  "tasks": [
+    {
+      "id": "P1-1",
+      "phase": 1,
+      "title": "Repository hygiene and agent conventions (.gitignore for ipas/build/.tooling; AGENTS.md rules)",
+      "status": "done",
+      "files": [
+        ".gitignore",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "id": "P1-2",
+      "phase": 1,
+      "title": "Write agreed requirements, feasibility and README skeleton (verified facts vs assumptions/unknowns)",
+      "status": "done",
+      "files": [
+        "docs/REQUIREMENTS.md",
+        "docs/FEASIBILITY.md",
+        "README.md"
+      ]
+    },
+    {
+      "id": "P1-3",
+      "phase": 1,
+      "title": "Create project state and task tracking JSON consistent with Phase 1 reality",
+      "status": "done",
+      "files": [
+        "project-management/state.json",
+        "project-management/TASKS.json"
+      ]
+    },
+    {
+      "id": "P1-4",
+      "phase": 1,
+      "title": "Implement idempotent repo-local Theos/toolchain/SDK setup and --check script",
+      "status": "done",
+      "files": [
+        "scripts/setup-toolchain.sh"
+      ]
+    },
+    {
+      "id": "P1-5",
+      "phase": 1,
+      "title": "Implement shared pure-ObjC runtime (hook helper, log macro, lazy launch helper)",
+      "status": "done",
+      "files": [
+        "shared/include/NSRuntime.h",
+        "shared/src/NSRuntime.m"
+      ]
+    },
+    {
+      "id": "P1-6",
+      "phase": 1,
+      "title": "Create arm64 Theos smoke dylib target and dylib verification script (no substrate)",
+      "status": "done",
+      "files": [
+        "tests/smoke/Makefile",
+        "tests/smoke/Smoke.m",
+        "scripts/check-dylib.sh"
+      ]
+    },
+    {
+      "id": "P1-7",
+      "phase": 1,
+      "title": "Add Phase 1 verification script and run all acceptance checks",
+      "status": "done",
+      "files": [
+        "scripts/verify-phase1.sh"
+      ]
+    },
+    {
+      "id": "P1-8",
+      "phase": 1,
+      "title": "Audit fix round: override-on-target hooking preserving superclass, abort-on-failure smoke self-check with inheritance/direct/class/missing regression cases, stray shared-object cleanup, verification scope notes",
+      "status": "done",
+      "files": [
+        "shared/include/NSRuntime.h",
+        "shared/src/NSRuntime.m",
+        "tests/smoke/Smoke.m",
+        "tests/smoke/Makefile",
+        "docs/FEASIBILITY.md",
+        "scripts/verify-phase1.sh",
+        "project-management/state.json",
+        "project-management/TASKS.json"
+      ]
+    },
+    {
+      "id": "P2-1",
+      "phase": 2,
+      "title": "Add requirements-build.txt and implement build-ipa.py + ipa_common.py: input/dylib validation, minimal workspace, LIEF LC_LOAD_DYLIB injection, ldid signing with original entitlements, streaming atomic repackage",
+      "status": "done",
+      "files": [
+        "requirements-build.txt",
+        "scripts/build-ipa.py",
+        "scripts/ipa_common.py"
+      ]
+    },
+    {
+      "id": "P2-2",
+      "phase": 2,
+      "title": "Implement independent verify-artifacts.py (stdlib + toolchain): bundle metadata, Mach-O/load commands/entitlements, dylib check-dylib.sh, zip modes, source entry/metadata preservation, MusicallyCore bytes, inputs untouched",
+      "status": "done",
+      "files": [
+        "scripts/verify-artifacts.py",
+        "scripts/ipa_common.py"
+      ]
+    },
+    {
+      "id": "P2-3",
+      "phase": 2,
+      "title": "Add tests/pipeline/run_pipeline_poc.sh: smoke dylib, negative checks, both real app IPAs, verifier runs, input SHA-256 check, temp cleanup, PIPELINE_POC_KEEP support",
+      "status": "done",
+      "files": [
+        "tests/pipeline/run_pipeline_poc.sh"
+      ]
+    },
+    {
+      "id": "P2-4",
+      "phase": 2,
+      "title": "Run real-IPA pipeline PoC for Instagram and TikTok, confirm verification PASS, negative failures clean, source hashes unchanged and no large temp leftovers",
+      "status": "done",
+      "files": [
+        "scripts/build-ipa.py",
+        "scripts/verify-artifacts.py",
+        "tests/pipeline/run_pipeline_poc.sh",
+        "docs/FEASIBILITY.md"
+      ]
+    },
+    {
+      "id": "P2-5",
+      "phase": 2,
+      "title": "Update README, docs, state and tasks with Phase 2 pipeline commands/evidence/caveats (CodeResources untouched, device unverified) and Phase 1 audit note",
+      "status": "done",
+      "files": [
+        "README.md",
+        "docs/REQUIREMENTS.md",
+        "docs/FEASIBILITY.md",
+        "project-management/state.json",
+        "project-management/TASKS.json"
+      ]
+    },
+    {
+      "id": "P2-6",
+      "phase": 2,
+      "title": "Phase 2 audit fix round: work-dir/output containment and checked cleanup, typed entitlements equality, pinned Info.plist version/executable validation, fat Mach-O slice bounds/arm64 LIEF slice selection, exact regular-file 0755 mode checks, accurate compressed-stream/flag_bits docs, unit tests and negative PoC checks",
+      "status": "done",
+      "files": [
+        "scripts/ipa_common.py",
+        "scripts/build-ipa.py",
+        "scripts/verify-artifacts.py",
+        "tests/pipeline/test_ipa_common.py",
+        "tests/pipeline/run_pipeline_poc.sh",
+        "README.md",
+        "docs/REQUIREMENTS.md",
+        "docs/FEASIBILITY.md",
+        "project-management/state.json",
+        "project-management/TASKS.json"
+      ]
+    },
+    {
+      "id": "P3-1",
+      "phase": 3,
+      "title": "Create arm64 pure-ObjC Instagram tweak target using shared NSRuntime lazy hooks",
+      "status": "done",
+      "files": [
+        "tweaks/instagram/Makefile",
+        "tweaks/instagram/NoSocialsInstagram.m"
+      ]
+    },
+    {
+      "id": "P3-2",
+      "phase": 3,
+      "title": "Instagram tab/surface reduction: allowlist DIRECT/DIRECT_INBOX/CREATE/PROFILE, filter tab bar surfaces, redirect selection/defaults to Direct inbox, cold launch Direct inbox on first appearance only with 0.35s recheck after a successful force",
+      "status": "done",
+      "files": [
+        "tweaks/instagram/NoSocialsInstagram.m"
+      ]
+    },
+    {
+      "id": "P3-3",
+      "phase": 3,
+      "title": "Disable Instagram main tab swiping (IGTabBarControllerSwipeCoordinator init/scrolling/gesture hooks)",
+      "status": "done",
+      "files": [
+        "tweaks/instagram/NoSocialsInstagram.m"
+      ]
+    },
+    {
+      "id": "P3-4",
+      "phase": 3,
+      "title": "Embed native IGStoryTrayViewController above Instagram DM list with UIKit containment/appearance ordering, clamped layout, idempotent top-inset adjustment and per-distinct-reason failure logging (compact fallback deferred to Phase 6 validation)",
+      "status": "done",
+      "files": [
+        "tweaks/instagram/NoSocialsInstagram.m"
+      ]
+    },
+    {
+      "id": "P3-5",
+      "phase": 3,
+      "title": "Preserve Instagram Notes editing/posting, DMs and shared videos; filter Direct inbox suggestion/upsell rows; suppress main/search/explore feed list data sources; best-effort block shared-reel chaining via Direct thread network source arguments",
+      "status": "done",
+      "files": [
+        "tweaks/instagram/NoSocialsInstagram.m"
+      ]
+    },
+    {
+      "id": "P3-6",
+      "phase": 3,
+      "title": "Build Instagram tweak and pass static verification (clean arm64 build, check-dylib, system-only libraries, no substrate/Logos, hooked class/selector metadata check)",
+      "status": "done",
+      "files": [
+        "tweaks/instagram/Makefile",
+        "tweaks/instagram/NoSocialsInstagram.m"
+      ]
+    },
+    {
+      "id": "P3-7",
+      "phase": 3,
+      "title": "Build patched Instagram IPA with shared pipeline and verify artifacts (23 passed / 0 failed; leave build/NoSocialsInstagram.ipa for Phase 6; inputs unchanged)",
+      "status": "done",
+      "files": [
+        "tweaks/instagram/.theos/obj/NoSocialsInstagram.dylib",
+        "build/NoSocialsInstagram.ipa"
+      ]
+    },
+    {
+      "id": "P3-8",
+      "phase": 3,
+      "title": "Update README, requirements/feasibility docs, state and tasks with Phase 3 implementation, exact hooks, static verification evidence and runtime-unverified caveats",
+      "status": "done",
+      "files": [
+        "README.md",
+        "docs/REQUIREMENTS.md",
+        "docs/FEASIBILITY.md",
+        "project-management/state.json",
+        "project-management/TASKS.json"
+      ]
+    },
+    {
+      "id": "P3-9",
+      "phase": 3,
+      "title": "Phase 3 audit fix round: cold-launch never-reset attempt flag (no retries after failure; 0.35s recheck only after successful force), Stories tray UIKit containment/appearance ordering with balanced cleanup, per-distinct-reason tray failure logging; rebuild and re-verify",
+      "status": "done",
+      "files": [
+        "tweaks/instagram/NoSocialsInstagram.m",
+        "README.md",
+        "docs/REQUIREMENTS.md",
+        "docs/FEASIBILITY.md",
+        "project-management/state.json",
+        "project-management/TASKS.json"
+      ]
+    },
+    {
+      "id": "P4-1",
+      "phase": 4,
+      "title": "Create arm64 pure-ObjC TikTok tweak target with lazy hooks for MusicallyCore classes (NSRunAfterLaunch + 0.5s retries while attempt < 4 until TTKTabBarController/TTKTabBarManager exist, then dispatch_once)",
+      "status": "done",
+      "files": [
+        "tweaks/tiktok/Makefile",
+        "tweaks/tiktok/NoSocialsTikTok.m"
+      ]
+    },
+    {
+      "id": "P4-2",
+      "phase": 4,
+      "title": "TikTok tab reduction: keep Inbox=3/Shoot=2/Profile=4, remove Homepage=0/Discover=1/Friends=6/Mall=7/others across TTKTabBarController/Manager/Service/Config; cold launch Inbox once on first appearance only (never on background return/user switch)",
+      "status": "done",
+      "files": [
+        "tweaks/tiktok/NoSocialsTikTok.m"
+      ]
+    },
+    {
+      "id": "P4-3",
+      "phase": 4,
+      "title": "Preserve TikTok video/Story posting and profile editing (no hooks on Create/Shoot or Profile paths); keep TikTok Notes out of scope and TTKInboxWidgetViewController untouched",
+      "status": "done",
+      "files": [
+        "tweaks/tiktok/NoSocialsTikTok.m"
+      ]
+    },
+    {
+      "id": "P4-4",
+      "phase": 4,
+      "title": "Best-effort block TikTok DM video chaining to suggested videos via specific next-video entry points (AWENewAwemeDetailTableViewController scrollToNextVideo/selectNextItem, AWENewFeedTableViewController scrollToNextVideo, AWEFeedContainerViewController _onAwemeToNextVideoWithObjectID:)",
+      "status": "done",
+      "files": [
+        "tweaks/tiktok/NoSocialsTikTok.m"
+      ]
+    },
+    {
+      "id": "P4-5",
+      "phase": 4,
+      "title": "Build TikTok tweak and pass static verification (clean arm64 build, check-dylib, system-only libraries, no substrate/Logos, source hygiene)",
+      "status": "done",
+      "files": [
+        "tweaks/tiktok/Makefile",
+        "tweaks/tiktok/NoSocialsTikTok.m"
+      ]
+    },
+    {
+      "id": "P4-6",
+      "phase": 4,
+      "title": "Static MusicallyCore metadata check: confirm 7 hooked classes + 3 referenced classes and 24 selector/encoding pairs; verify trySelectButtonWithType:previousSelectType:isByTap: encoding is v36 (void) and other prototypes match",
+      "status": "done",
+      "files": [
+        "tweaks/tiktok/NoSocialsTikTok.m",
+        "docs/FEASIBILITY.md"
+      ]
+    },
+    {
+      "id": "P4-7",
+      "phase": 4,
+      "title": "Build patched TikTok IPA with shared pipeline and verify artifacts (25 passed / 0 failed; MusicallyCore byte-identical; leave build/NoSocialsTikTok.ipa for Phase 6; input hashes unchanged)",
+      "status": "done",
+      "files": [
+        "tweaks/tiktok/.theos/obj/NoSocialsTikTok.dylib",
+        "build/NoSocialsTikTok.ipa"
+      ]
+    },
+    {
+      "id": "P4-8",
+      "phase": 4,
+      "title": "Update README, requirements/feasibility docs, state and tasks with Phase 4 implementation, exact hooks/prototypes, static verification evidence and runtime-unverified caveats",
+      "status": "done",
+      "files": [
+        "README.md",
+        "docs/REQUIREMENTS.md",
+        "docs/FEASIBILITY.md",
+        "project-management/state.json",
+        "project-management/TASKS.json"
+      ]
+    },
+    {
+      "id": "P4-9",
+      "phase": 4,
+      "title": "Phase 4 audit PASS: record non-blocking warning/suggestions (unknown tab types kept and all-filtered fallback, cold-launch first-appearance guard, selectTabWithType signature check) for Phase 6 without code changes",
+      "status": "done",
+      "files": [
+        "docs/ON_DEVICE_TESTING.md",
+        "docs/FEASIBILITY.md",
+        "docs/REQUIREMENTS.md",
+        "project-management/state.json",
+        "project-management/TASKS.json"
+      ]
+    },
+    {
+      "id": "P5-1",
+      "phase": 5,
+      "title": "Add scripts/build-all.sh: toolchain check, clean-build both tweaks, check-dylib, build and verify both IPAs, artifact size/sha256 summary and BUILD ALL PASSED",
+      "status": "done",
+      "files": [
+        "scripts/build-all.sh"
+      ]
+    },
+    {
+      "id": "P5-2",
+      "phase": 5,
+      "title": "Add scripts/verify-all.sh: bash -n, py_compile, toolchain check, unit tests, verify-phase1.sh, build-all.sh, independent re-verification, pinned input SHA-256 checks, JSON validity, repo hygiene, optional RUN_PIPELINE_POC=1",
+      "status": "done",
+      "files": [
+        "scripts/verify-all.sh"
+      ]
+    },
+    {
+      "id": "P5-3",
+      "phase": 5,
+      "title": "Run full Phase 5 verification: build-all.sh PASS (~105-107s; 23/0 Instagram, 25/0 TikTok), verify-all.sh PASS (~143s; VERIFY ALL PASSED), run_pipeline_poc.sh PASS (~107s); inputs unchanged, build/ has only the two expected IPAs",
+      "status": "done",
+      "files": [
+        "build/NoSocialsInstagram.ipa",
+        "build/NoSocialsTikTok.ipa"
+      ]
+    },
+    {
+      "id": "P5-4",
+      "phase": 5,
+      "title": "Write docs/ON_DEVICE_TESTING.md Phase 6 handoff (target/limits, artifacts, transfer/TrollStore install, per-app checklists, reporting, triage, known non-blocking risks)",
+      "status": "done",
+      "files": [
+        "docs/ON_DEVICE_TESTING.md"
+      ]
+    },
+    {
+      "id": "P5-5",
+      "phase": 5,
+      "title": "Finalize README, REQUIREMENTS and FEASIBILITY: statuses, one-command workflow, Phase 4 audit findings, Phase 5 evidence, Phase 6 pending, remove stale claims",
+      "status": "done",
+      "files": [
+        "README.md",
+        "docs/REQUIREMENTS.md",
+        "docs/FEASIBILITY.md"
+      ]
+    },
+    {
+      "id": "P5-6",
+      "phase": 5,
+      "title": "Check repo hygiene (.gitignore covers ipas/build/.tooling/.theos; no stray outputs or forbidden substrate usage; inputs unchanged) and update state/tasks for the Phase 5 to Phase 6 handoff",
+      "status": "done",
+      "files": [
+        ".gitignore",
+        "project-management/state.json",
+        "project-management/TASKS.json"
+      ]
+    },
+    {
+      "id": "P6-1",
+      "phase": 6,
+      "title": "Install Instagram modified IPA via TrollStore on iPhone 8 Plus and run Instagram acceptance checklist following docs/ON_DEVICE_TESTING.md with real accounts",
+      "status": "in_progress",
+      "files": [
+        "docs/ON_DEVICE_TESTING.md"
+      ]
+    },
+    {
+      "id": "P6-2",
+      "phase": 6,
+      "title": "Install TikTok modified IPA via TrollStore on iPhone 8 Plus and run TikTok acceptance checklist following docs/ON_DEVICE_TESTING.md with real accounts",
+      "status": "in_progress",
+      "files": [
+        "docs/ON_DEVICE_TESTING.md"
+      ]
+    },
+    {
+      "id": "P6-3",
+      "phase": 6,
+      "title": "Record device results and issues (screenshots/logs, cold vs warm launch), fix runtime hook drift, update docs/state/tasks",
+      "status": "planned",
+      "files": [
+        "docs/ON_DEVICE_TESTING.md",
+        "project-management/state.json",
+        "project-management/TASKS.json"
+      ]
+    },
+    {
+      "id": "P5-7",
+      "phase": 5,
+      "title": "Phase 5 audit PASS (one non-blocking suggestion recorded: verify-all.sh hygiene grep fail-open/omits %orig; no code change); final artifacts and state/doc synchronization",
+      "status": "done",
+      "files": [
+        "project-management/state.json",
+        "project-management/TASKS.json",
+        "README.md",
+        "docs/ON_DEVICE_TESTING.md",
+        "docs/REQUIREMENTS.md",
+        "docs/FEASIBILITY.md"
+      ]
+    }
+  ]
+}

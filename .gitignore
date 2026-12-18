@@ -1,0 +1,20 @@
+# Private decrypted IPA inputs — never commit
+ipas/
+*.ipa
+
+# Build outputs and local Theos state
+build/
+packages/
+.theos/
+*.deb
+compile_commands.json
+
+# Repo-local toolchain (recreate with scripts/setup-toolchain.sh)
+.tooling/
+
+# Python
+__pycache__/
+*.pyc
+
+# OS / editor noise
+.DS_Store
